@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+
+{% block title %}Códigos de recuperação — {{ SITE_NAME|default:"Laboratórios UEMASUL" }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-4">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">Códigos de recuperação</h4>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-warning">
+                    <strong>Guarde estes códigos agora.</strong> Eles não serão mostrados novamente.
+                    Cada código pode ser usado uma única vez, no lugar do código do aplicativo, se você perder o celular.
+                </div>
+                <div class="row row-cols-2 g-2 mb-4 font-monospace text-center">
+                    {% for code in codes %}<div class="col"><div class="border rounded py-1">{{ code }}</div></div>{% endfor %}
+                </div>
+                <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-outline-secondary" data-print>🖨 Imprimir</button>
+                    <a href="{{ next_url }}" class="btn btn-primary fw-bold ms-auto">Continuar</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

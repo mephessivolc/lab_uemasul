@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+
+{% block title %}Cadastros pendentes — {{ SITE_NAME|default:"Laboratórios UEMASUL" }}{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm border-0">
+    <div class="card-header bg-primary text-white py-3 d-flex justify-content-between align-items-center">
+        <h5 class="mb-0 fw-bold">🕒 Cadastros pendentes de confirmação</h5>
+    </div>
+    <div class="card-body">
+        <form method="get" class="row g-2 mb-3">
+            <div class="col-md-8">
+                <input type="text" name="q" value="{{ request.GET.q }}" class="form-control"
+                       placeholder="Buscar por nome, e-mail ou CPF completo">
+            </div>
+            <div class="col-md-4">
+                <button class="btn btn-outline-primary w-100" type="submit">🔍 Buscar</button>
+            </div>
+        </form>
+
+        {% if pending_users %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Nome</th>
+                        <th>CPF</th>
+                        <th>E-mail</th>
+                        <th>Celular</th>
+                        <th>Cadastrado em</th>
+                        <th class="text-end">Ação</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for pending in pending_users %}
+                    <tr>
+                        <td>{{ pending.full_name }}</td>
+                        <td>{{ pending.cpf_masked }}</td>
+                        <td>{{ pending.email }}</td>
+                        <td>{{ pending.phone_formatted }}</td>
+                        <td>{{ pending.date_joined|date:"d/m/Y H:i" }}</td>
+                        <td class="text-end">
+                            <form method="post" action="{% url 'accounts:confirm_registration' pending.pk %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm btn-success fw-bold">✔ Confirmar</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if is_paginated %}
+            <nav class="d-flex justify-content-center">
+                <ul class="pagination">
+                    {% if page_obj.has_previous %}
+                        <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ request.GET.q|urlencode }}">Anterior</a></li>
+                    {% endif %}
+                    <li class="page-item disabled"><span class="page-link">{{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span></li>
+                    {% if page_obj.has_next %}
+                        <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ request.GET.q|urlencode }}">Próxima</a></li>
+                    {% endif %}
+                </ul>
+            </nav>
+        {% endif %}
+        {% else %}
+            <p class="text-muted mb-0">Nenhum cadastro pendente.</p>
+        {% endif %}
+        <p class="form-text mt-3 mb-0">
+            Confirme apenas depois de conferir os dados com a pessoa (por exemplo, com um documento
+            no momento do atendimento).
+        </p>
+    </div>
+</div>
+{% endblock %}

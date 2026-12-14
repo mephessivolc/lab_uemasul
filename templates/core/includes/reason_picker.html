@@ -1,0 +1,7 @@
+{% if reasons %}
+<select class="form-select form-select-sm mb-1" aria-label="Motivos padrão"
+        data-fill-target="{{ target }}">
+    <option value="">Usar um motivo padrão…</option>
+    {% for reason in reasons %}<option value="{{ reason.text }}">{{ reason.text }}</option>{% endfor %}
+</select>
+{% endif %}

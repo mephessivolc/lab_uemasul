@@ -1,0 +1,10 @@
+{% autoescape off %}Olá, {{ recipient.get_short_name }}.
+
+Foi registrada uma ocorrência na devolução do pedido #{{ lab_loan.pk }} ({{ laboratory }}), de {{ requester.full_name }}.
+
+Descrição: {{ occurrence.description }}
+Registrada por: {{ occurrence.registered_by.full_name }}
+
+O requerente está bloqueado para novas requisições até a liberação por um professor do laboratório, com memorando.
+Pedido: {{ url }}
+{% include 'notifications/_footer.txt' %}{% endautoescape %}

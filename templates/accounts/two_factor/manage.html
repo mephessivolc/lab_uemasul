@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block title %}Verificação em duas etapas — {{ SITE_NAME|default:"Laboratórios UEMASUL" }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-4">
+    <div class="col-md-7">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">Verificação em duas etapas</h4>
+            </div>
+            <div class="card-body">
+                {% if enabled %}
+                    <p class="text-success fw-bold">✔ Ativada</p>
+                    <p>Códigos de recuperação disponíveis: <strong>{{ unused_codes }}</strong></p>
+                    <p class="text-muted small">Para as ações abaixo, informe um código atual do aplicativo (ou um código de recuperação).</p>
+                    <form method="post" action="{% url 'accounts:two_factor_recovery_codes' %}" class="row g-2 mb-3">
+                        {% csrf_token %}
+                        <div class="col-md-7"><input type="text" name="code" class="form-control" placeholder="Código" autocomplete="one-time-code" required></div>
+                        <div class="col-md-5"><button type="submit" class="btn btn-outline-primary w-100">Gerar novos códigos</button></div>
+                    </form>
+                    {% if required %}
+                        <div class="alert alert-info mb-0">A verificação é obrigatória para o seu papel e não pode ser desativada.</div>
+                    {% else %}
+                        <form method="post" action="{% url 'accounts:two_factor_disable' %}" class="row g-2">
+                            {% csrf_token %}
+                            <div class="col-md-7"><input type="text" name="code" class="form-control" placeholder="Código" autocomplete="one-time-code" required></div>
+                            <div class="col-md-5"><button type="submit" class="btn btn-outline-danger w-100">Desativar</button></div>
+                        </form>
+                    {% endif %}
+                {% else %}
+                    <p>A verificação em duas etapas pede, além da senha, um código gerado por um aplicativo no seu celular.
+                       Ela vale para o login com senha; o login com Google já tem a proteção da conta institucional.</p>
+                    {% if required %}<div class="alert alert-warning">Ela é obrigatória para o seu papel.</div>{% endif %}
+                    <a href="{% url 'accounts:two_factor_enable' %}" class="btn btn-primary fw-bold">Ativar</a>
+                {% endif %}
+                <div class="mt-4 small"><a href="{% url 'accounts:profile' %}">← Voltar ao perfil</a></div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

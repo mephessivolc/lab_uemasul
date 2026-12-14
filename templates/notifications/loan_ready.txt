@@ -1,0 +1,20 @@
+{% autoescape off %}Olá, {{ recipient.get_short_name }}.
+
+Seu pedido #{{ lab_loan.pk }} no laboratório {{ laboratory }} foi APROVADO e o material já está separado.
+{% if registration_confirmed_now %}
+Seu cadastro no sistema também foi confirmado pela equipe.
+{% endif %}{% if adjustment %}
+Atenção — houve ajuste na aprovação: {{ adjustment }}
+{% endif %}
+Itens aprovados:
+{% include 'notifications/_items.txt' %}
+Devolução até: {{ lab_loan.due_date|date:"d/m/Y" }}
+Local de retirada: {{ laboratory }}{% if laboratory.room %} — {{ laboratory.room }}{% endif %}
+
+IMPORTANTE: a retirada só é liberada depois do envio do termo de responsabilidade assinado.
+1. Baixe o termo: {{ term_url }}
+2. Assine digitalmente (por exemplo, pelo gov.br).
+3. Envie o PDF assinado na página do pedido: {{ url }}
+
+O pedido expira se não for retirado em alguns dias.
+{% include 'notifications/_footer.txt' %}{% endautoescape %}

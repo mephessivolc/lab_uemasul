@@ -1,0 +1,6 @@
+{% autoescape off %}Olá, {{ recipient.get_short_name }}.
+
+{{ block.user.full_name }} foi bloqueado(a) para novas requisições ({{ block.get_origin_display|lower }}, pedido #{{ block.lab_loan_id }}).
+Os pedidos dele(a) ainda não retirados foram cancelados.
+{% if block.origin == 'OCCURRENCE' %}A liberação é feita por um professor do laboratório, com memorando: {{ url }}{% endif %}
+{% include 'notifications/_footer.txt' %}{% endautoescape %}

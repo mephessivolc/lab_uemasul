@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+{% load inventory_tags %}
+
+{% block title %}{{ equipment.name }} — {{ SITE_NAME|default:"Laboratórios UEMASUL" }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 no-print">
+    <a href="{% url 'inventory:list' %}" class="btn btn-outline-secondary">← Voltar à lista</a>
+    <div class="d-flex flex-wrap gap-2">
+        {% if equipment.is_active and balances.available > 0 %}
+            <form method="post" action="{% url 'loans:cart_add' equipment.pk %}" class="d-inline-flex gap-1">
+                {% csrf_token %}
+                <input type="text" name="quantity" value="1" class="form-control" style="width: 70px;" aria-label="Quantidade">
+                <button type="submit" class="btn btn-primary fw-bold">🧺 Solicitar</button>
+            </form>
+        {% endif %}
+        {% if can_manage and equipment.is_active %}
+            <a href="{% url 'inventory:update' equipment.pk %}" class="btn btn-outline-warning">✏️ Editar</a>
+            <a href="{% url 'inventory:stock' equipment.pk %}" class="btn btn-outline-primary">➕➖ Movimentar</a>
+        {% endif %}
+        {% if can_deactivate and equipment.is_active %}
+            <a href="{% url 'inventory:write_off' equipment.pk %}" class="btn btn-outline-danger">Baixa definitiva</a>
+        {% endif %}
+        {% if can_transfer and equipment.is_active %}
+            <a href="{% url 'inventory:transfer_request' equipment.pk %}" class="btn btn-outline-primary">🔁 Solicitar transferência</a>
+        {% endif %}
+    </div>
+</div>
+
+{% if not equipment.is_active %}<div class="alert alert-secondary">Este equipamento está inativo.</div>{% endif %}
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card shadow-sm border-0">
+            {% if equipment.photo %}<img src="{{ equipment.photo.url }}" class="card-img-top" alt="{{ equipment.name }}">{% endif %}
+            <div class="card-body">
+                <h4 class="fw-bold mb-1">{{ equipment.name }}</h4>
+                <p class="mb-2"><code>{{ equipment.code }}</code> · {{ equipment.category }} · {{ equipment.laboratory }}</p>
+                {% if show_location %}<p class="mb-2">📍 <strong>Localização:</strong> {{ equipment.location|default:"não informada" }}</p>{% endif %}
+                {% if equipment.description %}<p class="mb-2">{{ equipment.description|linebreaksbr }}</p>{% endif %}
+                {% if equipment.is_kit and equipment.kit_contents %}
+                    <h6 class="fw-bold mt-3">Conteúdo do kit</h6><p>{{ equipment.kit_contents|linebreaksbr }}</p>
+                {% endif %}
+                {% if equipment.patrimony %}<p class="small text-muted mb-0">Patrimônio: {{ equipment.patrimony }}</p>{% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-header bg-primary text-white fw-bold">Quantidades ({{ equipment.unit.name }})</div>
+            <div class="card-body">
+                <div class="row text-center g-3">
+                    <div class="col"><div class="fs-3 fw-bold text-success">{{ balances.available|qty:equipment.unit }}</div><div class="small text-muted">Disponível</div></div>
+                    <div class="col"><div class="fs-3 fw-bold">{{ balances.total|qty:equipment.unit }}</div><div class="small text-muted">Total</div></div>
+                    {% if can_records %}
+                        <div class="col"><div class="fs-5 fw-bold">{{ balances.loaned|qty:equipment.unit }}</div><div class="small text-muted">Emprestado</div></div>
+                        <div class="col"><div class="fs-5 fw-bold">{{ balances.committed|qty:equipment.unit }}</div><div class="small text-muted">Comprometido</div></div>
+                        <div class="col"><div class="fs-5 fw-bold text-danger">{{ balances.damaged|qty:equipment.unit }}</div><div class="small text-muted">Danificado</div></div>
+                        {% if equipment.is_kit %}<div class="col"><div class="fs-5 fw-bold text-warning">{{ balances.incomplete|qty:equipment.unit }}</div><div class="small text-muted">Kits incompletos</div></div>{% endif %}
+                    {% endif %}
+                </div>
+                {% if can_records and equipment.min_stock is not None %}
+                    <p class="small text-muted mt-3 mb-0">Estoque mínimo: {{ equipment.min_stock|qty:equipment.unit }} {{ equipment.unit.symbol }}</p>
+                {% endif %}
+                {% if can_records and equipment.last_verified_at %}
+                    <p class="small text-muted mb-0">Última verificação: {{ equipment.last_verified_at|date:"d/m/Y H:i" }}</p>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if pending %}
+            <div class="alert alert-info">Há {{ pending|length }} alteração(ões) aguardando aprovação. <a href="{% url 'inventory:pending_changes' %}">Ver pendências</a></div>
+        {% endif %}
+
+        {% if can_records %}
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-light fw-bold">Histórico de movimentações</div>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                    <thead class="table-light"><tr><th>Data</th><th>Tipo</th><th class="text-end">Qtd.</th><th>Por</th><th>Observação</th></tr></thead>
+                    <tbody>
+                    {% for movement in movements %}
+                        <tr>
+                            <td class="small">{{ movement.created_at|date:"d/m/Y H:i" }}</td>
+                            <td>{{ movement.get_kind_display }}</td>
+                            <td class="text-end">{{ movement.quantity|qty:equipment.unit }}</td>
+                            <td class="small">{{ movement.created_by.get_short_name }}</td>
+                            <td class="small">{{ movement.note }}{% if movement.reference %} <span class="text-muted">({{ movement.reference }})</span>{% endif %}</td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="5" class="text-muted text-center py-3">Nenhuma movimentação.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if can_deactivate and equipment.is_active %}
+            <form method="post" action="{% url 'inventory:deactivate' equipment.pk %}" class="mt-3 text-end no-print"
+                  data-confirm="Inativar este equipamento? Ele deixará de aparecer na lista.">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-outline-danger">Inativar equipamento</button>
+            </form>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

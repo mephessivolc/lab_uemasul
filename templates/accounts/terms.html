@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+
+{% block title %}Termo de uso — {{ SITE_NAME|default:"Laboratórios UEMASUL" }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-primary text-white py-3">
+                <h5 class="mb-0 fw-bold">📄 Termo de uso</h5>
+            </div>
+            <div class="card-body p-4">
+                <div class="alert alert-warning">
+                    <strong>Texto provisório.</strong> A versão definitiva deve ser elaborada pela
+                    administração e validada com o encarregado de dados da UEMASUL (LGPD).
+                </div>
+                <h6 class="fw-bold">1. Finalidade</h6>
+                <p>O sistema controla o inventário, os empréstimos de equipamentos e o uso dos
+                   laboratórios da universidade.</p>
+                <h6 class="fw-bold">2. Dados coletados</h6>
+                <p>Nome completo, CPF, e-mail, telefone e, opcionalmente, número acadêmico e local
+                   de trabalho. Também são registradas as ações realizadas no sistema.</p>
+                <h6 class="fw-bold">3. Uso dos dados</h6>
+                <p>Os dados são usados para identificar o requerente, comunicar o andamento das
+                   requisições, garantir a devolução dos equipamentos e permitir a auditoria e a
+                   prestação de contas da universidade. O CPF é exibido de forma mascarada.</p>
+                <h6 class="fw-bold">4. Guarda</h6>
+                <p>Os registros são mantidos para fins de auditoria e prestação de contas. Cadastros
+                   sem atividade deixam de aparecer nas buscas após o prazo definido pela
+                   administração.</p>
+                <h6 class="fw-bold">5. Responsabilidades</h6>
+                <p>O usuário é responsável pela veracidade dos dados informados, pelo sigilo da sua
+                   senha e pelos equipamentos que retirar, nos termos de responsabilidade assinados
+                   em cada empréstimo.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

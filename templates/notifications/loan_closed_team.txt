@@ -1,0 +1,8 @@
+{% autoescape off %}Olá, {{ recipient.get_short_name }}.
+
+O pedido #{{ lab_loan.pk }} do laboratório {{ laboratory }} ({{ requester.full_name }}) foi {{ outcome }}.
+{% if reason %}
+Motivo: {{ reason }}
+{% endif %}
+Detalhes: {{ url }}
+{% include 'notifications/_footer.txt' %}{% endautoescape %}

@@ -1,0 +1,8 @@
+{% autoescape off %}{% load inventory_tags %}Olá, {{ recipient.get_short_name }}.
+
+O consumível {{ equipment.name }} ({{ equipment.code }}) do laboratório {{ equipment.laboratory }} atingiu o estoque mínimo.
+
+Disponível: {{ available|qty:equipment.unit }} {{ equipment.unit.symbol }} (mínimo: {{ equipment.min_stock|qty:equipment.unit }} {{ equipment.unit.symbol }})
+
+Equipamento: {{ url }}
+{% include 'notifications/_footer.txt' %}{% endautoescape %}

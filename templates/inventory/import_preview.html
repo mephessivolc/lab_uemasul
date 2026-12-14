@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% load inventory_tags %}
+
+{% block title %}Conferir importação — {{ SITE_NAME|default:"Laboratórios UEMASUL" }}{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm border-0">
+    <div class="card-header bg-primary text-white py-3">
+        <h5 class="mb-0 fw-bold">📥 Conferir importação — {{ laboratory }}</h5>
+    </div>
+    <div class="card-body">
+        {% if errors %}
+            <div class="alert alert-danger">
+                <strong>A planilha tem erros e não pode ser importada.</strong> Corrija e envie novamente.
+                <ul class="mb-0 mt-2">{% for error in errors %}<li>{{ error }}</li>{% endfor %}</ul>
+            </div>
+            <a href="{% url 'inventory:import' %}" class="btn btn-primary fw-bold">Enviar novamente</a>
+        {% else %}
+            <p>{{ rows|length }} equipamento(s) serão cadastrados. Confira antes de confirmar.</p>
+            <div class="table-responsive mb-3">
+                <table class="table table-sm align-middle">
+                    <thead class="table-dark"><tr><th>Linha</th><th>Código</th><th>Nome</th><th>Categoria</th><th class="text-end">Quantidade</th><th>Localização</th></tr></thead>
+                    <tbody>
+                    {% for row in rows %}
+                        <tr>
+                            <td>{{ row.line }}</td><td><code>{{ row.code }}</code></td><td>{{ row.name }}</td>
+                            <td>{{ row.category }}</td><td class="text-end">{{ row.quantity|qty:row.unit }} {{ row.unit.symbol }}</td>
+                            <td>{{ row.location }}</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <form method="post" action="{% url 'inventory:import_confirm' %}" class="d-flex gap-2 justify-content-end">
+                {% csrf_token %}
+                <a href="{% url 'inventory:import' %}" class="btn btn-outline-secondary">Cancelar</a>
+                <button type="submit" class="btn btn-success fw-bold">✔ Confirmar importação</button>
+            </form>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% load loans_tags %}
+
+{% block title %}Meus pedidos — {{ SITE_NAME|default:"Laboratórios UEMASUL" }}{% endblock %}
+
+{% block content %}
+{% if blocked %}
+    <div class="alert alert-danger">
+        <strong>Você está impedido de fazer novas requisições.</strong>
+        {% for block in blocks %}<div>{{ block.get_origin_display }} — {{ block.laboratory }} (pedido #{{ block.lab_loan_id }}).</div>{% empty %}<div>Há devolução em atraso.</div>{% endfor %}
+        <div class="small mt-1">Atrasos são liberados ao devolver o material; ocorrências, pelo professor do laboratório.</div>
+    </div>
+{% endif %}
+<div class="card shadow-sm border-0">
+    <div class="card-header bg-primary text-white py-3 d-flex justify-content-between align-items-center">
+        <h5 class="mb-0 fw-bold">📋 Meus pedidos</h5>
+        <a href="{% url 'loans:cart' %}" class="btn btn-light btn-sm fw-bold">🧺 Carrinho</a>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-dark"><tr><th>Pedido</th><th>Laboratório</th><th>Itens</th><th>Devolução</th><th>Situação</th><th class="no-print"></th></tr></thead>
+            <tbody>
+            {% for loan in loans %}
+                <tr>
+                    <td>#{{ loan.pk }}<div class="small text-muted">{{ loan.created_at|date:"d/m/Y" }}</div></td>
+                    <td>{{ loan.laboratory }}</td>
+                    <td class="small">{% for item in loan.items.all %}{{ item.equipment.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+                    <td>{{ loan.due_date|date:"d/m/Y" }}</td>
+                    <td>{% status_badge loan %}</td>
+                    <td class="text-end no-print"><a href="{% url 'loans:detail' loan.pk %}" class="btn btn-sm btn-outline-primary">Abrir</a></td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="6" class="text-center text-muted py-4">Nenhum pedido ainda.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

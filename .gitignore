@@ -4,7 +4,6 @@
 .env.prod
 .venv/
 venv/
-regisregistro-v1.0.0/
 
 # Python
 __pycache__/

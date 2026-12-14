@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+
+{% block title %}Bloqueios — {{ SITE_NAME|default:"Laboratórios UEMASUL" }}{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm border-0">
+    <div class="card-header bg-primary text-white py-3">
+        <h5 class="mb-0 fw-bold">🚫 Usuários bloqueados</h5>
+    </div>
+    <div class="card-body">
+        <p class="small text-muted">
+            O bloqueio impede novas requisições em todo o sistema. Atrasos são liberados automaticamente
+            na devolução; ocorrências, pelo professor do laboratório, com memorando.
+        </p>
+        {% for block, can_release in blocks %}
+            <div class="border rounded p-3 mb-3">
+                <div class="d-flex justify-content-between flex-wrap">
+                    <strong>{{ block.user.full_name }}</strong>
+                    <span class="small text-muted">{{ block.get_origin_display }} · {{ block.laboratory }} · desde {{ block.created_at|date:"d/m/Y" }}</span>
+                </div>
+                {% if block.occurrence %}<p class="small my-2">{{ block.occurrence.description }}</p>{% endif %}
+                <a href="{% url 'loans:detail' block.lab_loan_id %}" class="small">Ver pedido #{{ block.lab_loan_id }}</a>
+                {% if can_release and block.origin == 'OCCURRENCE' %}
+                    <form method="post" action="{% url 'loans:release_block' block.pk %}" class="row g-2 mt-2">
+                        {% csrf_token %}
+                        <div class="col-md-9"><textarea name="memo" rows="2" class="form-control" placeholder="Memorando explicativo da liberação" required></textarea></div>
+                        <div class="col-md-3"><button type="submit" class="btn btn-success w-100 fw-bold">Liberar</button></div>
+                    </form>
+                {% endif %}
+            </div>
+        {% empty %}
+            <p class="text-muted mb-0">Nenhum bloqueio ativo.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

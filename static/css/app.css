@@ -1,0 +1,36 @@
+/* Estilos globais do sistema (migrados do base.html original). */
+
+.thumb-img {
+    width: 50px;
+    height: 50px;
+    object-fit: cover;
+    border-radius: 4px;
+}
+
+.print-only {
+    display: none;
+}
+
+@media print {
+    .no-print,
+    nav,
+    .nav-tabs,
+    form,
+    button,
+    .alert {
+        display: none !important;
+    }
+
+    body {
+        background: white !important;
+    }
+
+    .card {
+        border: none !important;
+        box-shadow: none !important;
+    }
+
+    .print-only {
+        display: block !important;
+    }
+}

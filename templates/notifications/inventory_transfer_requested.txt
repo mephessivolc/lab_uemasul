@@ -1,0 +1,8 @@
+{% autoescape off %}{% load inventory_tags %}Olá, {{ recipient.get_short_name }}.
+
+{{ transfer.requested_by.full_name }} solicitou a transferência de {{ transfer.quantity|qty:transfer.source_equipment.unit }} {{ transfer.source_equipment.unit.symbol }} de {{ transfer.source_equipment.name }} do laboratório {{ transfer.source_equipment.laboratory }} para {{ transfer.destination_laboratory }}.
+
+Justificativa: {{ transfer.justification }}
+
+Decidir: {{ url }}
+{% include 'notifications/_footer.txt' %}{% endautoescape %}

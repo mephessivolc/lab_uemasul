@@ -1,0 +1,2 @@
+{% load inventory_tags %}{% for item in items %}  - {{ item.equipment.name }} ({{ item.equipment.code }}): {% if item.approved_quantity is not None %}{{ item.approved_quantity|qty:item.equipment.unit }}{% else %}{{ item.requested_quantity|qty:item.equipment.unit }}{% endif %} {{ item.equipment.unit.symbol }}
+{% endfor %}

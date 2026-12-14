@@ -1,0 +1,6 @@
+{% autoescape off %}Olá, {{ recipient.get_short_name }}.
+
+Suas requisições foram liberadas. Você já pode fazer novos pedidos.
+{% if block.release_memo %}
+Observação: {{ block.release_memo }}
+{% endif %}{% include 'notifications/_footer.txt' %}{% endautoescape %}

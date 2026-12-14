@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block title %}Completar cadastro — {{ SITE_NAME|default:"Laboratórios UEMASUL" }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-4">
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">Completar cadastro</h4>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">
+                    Primeiro acesso com a conta Google. Complete os dados abaixo: o cadastro segue as mesmas
+                    regras do autocadastro e será confirmado pela equipe antes da primeira retirada.
+                </p>
+                <form method="post" action="{% url 'socialaccount_signup' %}" novalidate>
+                    {% csrf_token %}
+                    {% include 'includes/form_errors.html' %}
+                    <div class="row g-3">
+                        {% for field in form %}
+                            {% if field.name != 'accept_terms' %}
+                                <div class="col-md-6">{% include 'includes/form_field.html' %}</div>
+                            {% endif %}
+                        {% endfor %}
+                        <div class="col-12">
+                            {% include 'includes/form_field.html' with field=form.accept_terms %}
+                            <div class="form-text"><a href="{% url 'accounts:terms' %}" target="_blank">Ler o termo de uso</a></div>
+                        </div>
+                    </div>
+                    {% if redirect_field_value %}
+                        <input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value }}">
+                    {% endif %}
+                    <div class="d-flex justify-content-end mt-4">
+                        <button type="submit" class="btn btn-primary fw-bold">Concluir cadastro</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

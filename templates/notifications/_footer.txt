@@ -1,0 +1,4 @@
+
+--
+{{ site_name }} — {{ site_url }}
+Mensagem automática; não é necessário respondê-la.

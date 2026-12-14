@@ -1,0 +1,15 @@
+{% autoescape off %}Olá, {{ user.get_short_name }}.
+
+Seu cadastro no sistema {{ site_name }} foi criado por {{ created_by.full_name }}.
+
+Para definir a sua senha, acesse o link abaixo (válido por {{ valid_days }} dias):
+
+{{ set_password_url }}
+
+Depois de definir a senha, entre pelo endereço {{ login_url }}
+usando o seu e-mail ({{ user.email }}) ou o seu CPF.
+
+Se o link expirar, use a opção "Esqueci minha senha" na tela de entrada.
+
+Esta é uma mensagem automática; não é necessário respondê-la.
+{% endautoescape %}

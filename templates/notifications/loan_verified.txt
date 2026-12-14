@@ -1,0 +1,12 @@
+{% autoescape off %}Olá, {{ recipient.get_short_name }}.
+
+O pedido #{{ lab_loan.pk }} do laboratório {{ laboratory }} teve a disponibilidade verificada e aguarda a sua decisão.
+
+Requerente: {{ requester.full_name }}
+Finalidade: {{ loan_request.purpose }}
+Devolução informada: {{ lab_loan.due_date|date:"d/m/Y" }}{% if loan_request.longer_period_note %}
+Pedido de prazo maior: {{ loan_request.longer_period_note }}{% endif %}
+Itens:
+{% include 'notifications/_items.txt' %}
+Aprovar ou reprovar: {{ url }}
+{% include 'notifications/_footer.txt' %}{% endautoescape %}

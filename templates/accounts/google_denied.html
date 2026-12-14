@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+
+{% block title %}Acesso não permitido — {{ SITE_NAME|default:"Laboratórios UEMASUL" }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-4">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">Acesso não permitido</h4>
+            </div>
+            <div class="card-body">
+                {% if reason == 'domain' %}
+                    <p>Use uma conta Google institucional (<strong>@{{ GOOGLE_ALLOWED_DOMAIN }}</strong>).
+                       Contas pessoais não são aceitas; nesse caso, entre com e-mail, CPF ou usuário e senha.</p>
+                {% elif reason == 'unverified' %}
+                    <p>O Google não confirmou o seu e-mail. Tente novamente mais tarde ou entre com senha.</p>
+                {% else %}
+                    <p>Este cadastro está inativo. Procure a administração do sistema.</p>
+                {% endif %}
+                <a href="{% url 'accounts:login' %}" class="btn btn-primary fw-bold">Voltar para entrar</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

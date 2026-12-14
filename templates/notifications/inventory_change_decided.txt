@@ -1,0 +1,5 @@
+{% autoescape off %}Olá, {{ recipient.get_short_name }}.
+
+Sua proposta de {{ change.get_kind_display|lower }}{% if change.equipment %} ({{ change.equipment.name }}){% endif %} no laboratório {{ change.laboratory }} foi {{ change.get_status_display|lower }}.
+{% if change.decision_reason %}Motivo: {{ change.decision_reason }}
+{% endif %}{% include 'notifications/_footer.txt' %}{% endautoescape %}

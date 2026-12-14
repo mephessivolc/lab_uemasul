@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% load core_tags %}
+
+{% block title %}Pendências do inventário — {{ SITE_NAME|default:"Laboratórios UEMASUL" }}{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-header bg-primary text-white py-3">
+        <h5 class="mb-0 fw-bold">🕒 Alterações aguardando a sua decisão</h5>
+    </div>
+    <div class="card-body">
+    {% for change, summary in to_decide %}
+        <div class="border rounded p-3 mb-3">
+            <div class="d-flex justify-content-between flex-wrap">
+                <strong>{{ change.get_kind_display }} — {% if change.equipment %}{{ change.equipment }}{% else %}{{ change.payload.name }}{% endif %}</strong>
+                <span class="small text-muted">{{ change.laboratory }} · {{ change.requested_by.full_name }} · {{ change.created_at|date:"d/m/Y H:i" }}</span>
+            </div>
+            <ul class="small mt-2 mb-2">
+                {% for label, value in summary %}<li><strong>{{ label }}:</strong> {{ value }}</li>{% empty %}<li>Nenhuma diferença em relação aos dados atuais.</li>{% endfor %}
+            </ul>
+            {% if change.justification %}<p class="small mb-2"><em>Justificativa:</em> {{ change.justification }}</p>{% endif %}
+            <form method="post" action="{% url 'inventory:decide_change' change.pk %}" class="row g-2 align-items-end">
+                {% csrf_token %}
+                <div class="col-md-3">{{ form.decision }}</div>
+                <div class="col-md-6">
+                    {% reason_picker "CHANGE_REJECTION" "reason-change" change.laboratory suffix=change.pk %}
+                    <input type="text" id="reason-change-{{ change.pk }}" name="reason" class="form-control" placeholder="Motivo (obrigatório para recusar)">
+                </div>
+                <div class="col-md-3"><button type="submit" class="btn btn-primary w-100 fw-bold">Registrar</button></div>
+            </form>
+        </div>
+    {% empty %}
+        <p class="text-muted mb-0">Nenhuma alteração aguardando decisão.</p>
+    {% endfor %}
+    </div>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-header bg-light fw-bold">Minhas solicitações</div>
+    <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+            <thead class="table-light"><tr><th>Data</th><th>Tipo</th><th>Equipamento</th><th>Situação</th><th>Decisão</th></tr></thead>
+            <tbody>
+            {% for change in mine %}
+                <tr>
+                    <td class="small">{{ change.created_at|date:"d/m/Y H:i" }}</td>
+                    <td>{{ change.get_kind_display }}</td>
+                    <td>{% if change.equipment %}{{ change.equipment }}{% else %}{{ change.payload.name }}{% endif %}</td>
+                    <td>{{ change.get_status_display }}</td>
+                    <td class="small">{% if change.decided_by %}{{ change.decided_by.get_short_name }}{% if change.decision_reason %}: {{ change.decision_reason }}{% endif %}{% endif %}</td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="5" class="text-muted text-center py-3">Nenhuma solicitação.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

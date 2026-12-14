@@ -1,0 +1,7 @@
+{% autoescape off %}{% load inventory_tags %}Olá, {{ recipient.get_short_name }}.
+
+Foi aprovada a transferência de {{ transfer.approved_quantity|qty:transfer.source_equipment.unit }} {{ transfer.source_equipment.unit.symbol }} de {{ transfer.source_equipment.name }}:
+{{ transfer.source_equipment.laboratory }} → {{ transfer.destination_laboratory }}.
+
+O estoque já foi atualizado no sistema. Combinem a entrega física do material.
+{% include 'notifications/_footer.txt' %}{% endautoescape %}

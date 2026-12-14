@@ -1,0 +1,12 @@
+{% autoescape off %}Olá, {{ recipient.get_short_name }}.
+
+O pedido #{{ lab_loan.pk }} do laboratório {{ laboratory }} foi aprovado. Separe o material e registre no sistema.
+{% if reason %}
+Observação do professor: {{ reason }}
+{% endif %}
+Requerente: {{ requester.full_name }}
+Devolução: {{ lab_loan.due_date|date:"d/m/Y" }}
+Itens aprovados:
+{% include 'notifications/_items.txt' %}
+Acesse o pedido: {{ url }}
+{% include 'notifications/_footer.txt' %}{% endautoescape %}

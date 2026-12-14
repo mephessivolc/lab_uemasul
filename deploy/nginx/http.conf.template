@@ -1,0 +1,22 @@
+# Nginx na frente da aplicação — versão HTTP (homologação local).
+# Arquivo processado pela imagem oficial do Nginx: ${VARIÁVEIS} são
+# substituídas pelo ambiente do container ao iniciar.
+
+# Limites por IP, aplicados antes de a requisição chegar ao Django.
+limit_req_zone $binary_remote_addr zone=geral:10m rate=${NGINX_RATE};
+limit_req_zone $binary_remote_addr zone=login:10m rate=${NGINX_LOGIN_RATE};
+limit_conn_zone $binary_remote_addr zone=conexoes:10m;
+limit_req_status 429;
+limit_conn_status 429;
+
+upstream lab_app {
+    server ${NGINX_UPSTREAM};
+    keepalive 16;
+}
+
+server {
+    listen 80;
+    server_name ${NGINX_SERVER_NAME};
+
+    include /etc/nginx/snippets/lab_common.conf;
+}

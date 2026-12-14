@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+
+{% block title %}Auditoria — {{ SITE_NAME|default:"Laboratórios UEMASUL" }}{% endblock %}
+
+{% block content %}
+<form method="get" class="d-flex flex-wrap gap-2 mb-3 no-print">
+    <select name="tipo" class="form-select" style="max-width: 260px;">
+        <option value="">Todos os tipos de registro</option>
+        {% for type in types %}<option value="{{ type.pk }}" {% if request.GET.tipo == type.pk|stringformat:"s" %}selected{% endif %}>{{ type.name|capfirst }}</option>{% endfor %}
+    </select>
+    <input type="date" name="de" value="{{ request.GET.de }}" class="form-control" style="max-width: 170px;" aria-label="De">
+    <input type="date" name="ate" value="{{ request.GET.ate }}" class="form-control" style="max-width: 170px;" aria-label="Até">
+    <input type="text" name="q" value="{{ request.GET.q }}" class="form-control" style="max-width: 240px;" placeholder="Buscar registro">
+    <button type="submit" class="btn btn-primary fw-bold">🔎 Filtrar</button>
+    <button type="button" data-print class="btn btn-outline-secondary ms-auto">🖨️ Imprimir</button>
+</form>
+
+<div class="card shadow-sm border-0">
+    <div class="card-header bg-primary text-white py-3"><h5 class="mb-0 fw-bold">🔍 Auditoria</h5></div>
+    <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+            <thead class="table-dark"><tr><th>Data</th><th>Por</th><th>Ação</th><th>Registro</th><th>Alterações</th></tr></thead>
+            <tbody>
+            {% for log in logs %}
+                <tr>
+                    <td class="small text-nowrap">{{ log.created_at|date:"d/m/Y H:i" }}</td>
+                    <td class="small">{% if log.actor %}{{ log.actor.full_name }}{% else %}sistema{% endif %}</td>
+                    <td><span class="badge bg-{% if log.action == 'CREATE' %}success{% else %}secondary{% endif %}">{{ log.get_action_display }}</span></td>
+                    <td class="small"><strong>{{ log.content_type.name|capfirst }}</strong><br>{{ log.object_repr }}</td>
+                    <td class="small">
+                        {% for field, values in log.changes.items %}
+                            <div><code>{{ field }}</code>: {% if log.action == 'UPDATE' %}{{ values.0|default:"—" }} → {% endif %}{{ values.1|default:"—" }}</div>
+                        {% endfor %}
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="5" class="text-center text-muted py-4">Nenhum registro.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% if is_paginated %}
+<nav class="d-flex justify-content-center mt-3 no-print">
+    <ul class="pagination">
+        {% if page_obj.has_previous %}<li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}&tipo={{ request.GET.tipo }}&de={{ request.GET.de }}&ate={{ request.GET.ate }}&q={{ request.GET.q|urlencode }}">Anterior</a></li>{% endif %}
+        <li class="page-item disabled"><span class="page-link">{{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span></li>
+        {% if page_obj.has_next %}<li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}&tipo={{ request.GET.tipo }}&de={{ request.GET.de }}&ate={{ request.GET.ate }}&q={{ request.GET.q|urlencode }}">Próxima</a></li>{% endif %}
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}

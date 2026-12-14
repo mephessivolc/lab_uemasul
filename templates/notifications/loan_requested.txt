@@ -1,0 +1,12 @@
+{% autoescape off %}Olá, {{ recipient.get_short_name }}.
+
+Há um novo pedido no laboratório {{ laboratory }} para verificar a disponibilidade.
+
+Pedido #{{ lab_loan.pk }} — {{ requester.full_name }}{% if not requester.is_confirmed %} (cadastro ainda não confirmado){% endif %}
+Tipo de uso: {{ loan_request.get_usage_type_display }}
+Finalidade: {{ loan_request.purpose }}
+Devolução informada: {{ lab_loan.due_date|date:"d/m/Y" }}
+Itens:
+{% include 'notifications/_items.txt' %}
+Acesse o pedido: {{ url }}
+{% include 'notifications/_footer.txt' %}{% endautoescape %}

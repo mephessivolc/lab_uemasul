@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+
+{% block title %}Meu perfil — {{ SITE_NAME|default:"Laboratórios UEMASUL" }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        {% if not user.is_confirmed %}
+            <div class="alert alert-warning">
+                Seu cadastro ainda não foi confirmado pela equipe. Você pode fazer requisições,
+                mas a retirada só é liberada após a confirmação.
+            </div>
+        {% endif %}
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-primary text-white py-3">
+                <h5 class="mb-0 fw-bold">👤 Meu Perfil</h5>
+            </div>
+            <div class="card-body p-4">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    {% include 'includes/form_errors.html' %}
+                    <div class="row g-3">
+                        {% for field in form %}
+                            <div class="col-md-6">{% include 'includes/form_field.html' %}</div>
+                        {% endfor %}
+                    </div>
+                    <div class="d-flex justify-content-end gap-2 mt-4">
+                        <a href="{% url 'accounts:password_change' %}" class="btn btn-outline-secondary">🔑 Alterar senha</a>
+                        <button type="submit" class="btn btn-primary fw-bold">💾 Atualizar Perfil</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="card shadow-sm border-0 mt-4">
+            <div class="card-header bg-light py-3">
+                <h6 class="mb-0 fw-bold">🔐 Acesso e segurança</h6>
+            </div>
+            <div class="card-body p-4">
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <h6 class="fw-bold">Conta Google institucional</h6>
+                        {% if google_account %}
+                            <p class="mb-0 text-success">✔ Vinculada: {{ google_account.extra_data.email }}</p>
+                        {% elif GOOGLE_LOGIN_ENABLED %}
+                            <p class="text-muted small">Vincule sua conta @{{ GOOGLE_ALLOWED_DOMAIN }} para entrar sem senha.</p>
+                            {% include 'includes/google_button.html' with process='connect' label='Vincular conta Google' %}
+                        {% else %}
+                            <p class="text-muted small mb-0">O login com Google ainda não está disponível.</p>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="fw-bold">Verificação em duas etapas</h6>
+                        {% if two_factor_enabled %}
+                            <p class="text-success">✔ Ativada</p>
+                        {% else %}
+                            <p class="text-muted small">Proteja o login com senha usando um código do celular.</p>
+                        {% endif %}
+                        <a href="{% url 'accounts:two_factor_manage' %}" class="btn btn-outline-primary btn-sm">Gerenciar</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

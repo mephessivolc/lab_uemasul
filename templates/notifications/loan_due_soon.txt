@@ -1,0 +1,8 @@
+{% autoescape off %}Olá, {{ recipient.get_short_name }}.
+
+Lembrete: a devolução do pedido #{{ lab_loan.pk }} ({{ laboratory }}) vence em {{ lab_loan.due_date|date:"d/m/Y" }}.
+
+Itens:
+{% include 'notifications/_items.txt' %}
+Todos os itens devem ser devolvidos juntos. Em caso de atraso, novas requisições ficam suspensas até a devolução.
+{% include 'notifications/_footer.txt' %}{% endautoescape %}

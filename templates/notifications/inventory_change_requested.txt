@@ -1,0 +1,7 @@
+{% autoescape off %}Olá, {{ recipient.get_short_name }}.
+
+{{ change.requested_by.full_name }} propôs uma alteração no inventário do laboratório {{ change.laboratory }}: {{ change.get_kind_display|lower }}{% if change.equipment %} de {{ change.equipment.name }}{% endif %}.
+{% if change.justification %}Justificativa: {{ change.justification }}
+{% endif %}
+A alteração só vale depois da sua aprovação: {{ url }}
+{% include 'notifications/_footer.txt' %}{% endautoescape %}

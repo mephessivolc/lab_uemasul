@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% load inventory_tags %}
+
+{% block title %}Solicitar transferência — {{ SITE_NAME|default:"Laboratórios UEMASUL" }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-primary text-white py-3">
+                <h5 class="mb-0 fw-bold">🔁 Solicitar transferência — {{ equipment.name }}</h5>
+            </div>
+            <div class="card-body p-4">
+                <p>Origem: <strong>{{ equipment.laboratory }}</strong> · disponível: <strong>{{ balances.available|qty:equipment.unit }} {{ equipment.unit.symbol }}</strong>.</p>
+                <p class="small text-muted">A transferência é permanente e depende da aprovação do professor do laboratório de origem. Para uso temporário, faça um empréstimo.</p>
+                <form method="post" enctype="multipart/form-data" novalidate>
+                    {% csrf_token %}
+                    {% include 'includes/form_errors.html' %}
+                    <div class="row g-3">
+                        {% for field in form %}
+                            <div class="col-12">{% include 'includes/form_field.html' %}</div>
+                        {% endfor %}
+                    </div>
+                    <div class="d-flex justify-content-end gap-2 mt-4">
+                        <a href="{% url 'inventory:detail' equipment.pk %}" class="btn btn-outline-secondary">Cancelar</a>
+                        <button type="submit" class="btn btn-primary fw-bold">Solicitar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

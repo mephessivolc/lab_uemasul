@@ -1,0 +1,190 @@
+{% extends 'base.html' %}
+{% load core_tags inventory_tags loans_tags %}
+
+{% block title %}Pedido #{{ lab_loan.pk }} — {{ SITE_NAME|default:"Laboratórios UEMASUL" }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h4 class="fw-bold mb-0">Pedido #{{ lab_loan.pk }} — {{ lab_loan.laboratory }} {% status_badge lab_loan %}</h4>
+    <a href="{% if is_requester %}{% url 'loans:my_loans' %}{% else %}{% url 'loans:lab_queue' %}{% endif %}" class="btn btn-outline-secondary no-print">← Voltar</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-header bg-primary text-white fw-bold">Dados do pedido</div>
+            <div class="card-body">
+                <p class="mb-1"><strong>Requerente:</strong> {{ loan_request.requester.full_name }} ({{ loan_request.requester.email }})
+                    {% if not loan_request.requester.is_confirmed %}<span class="badge bg-warning text-dark">cadastro não confirmado</span>{% endif %}</p>
+                <p class="mb-1"><strong>Tipo de uso:</strong> {{ loan_request.get_usage_type_display }}</p>
+                <p class="mb-1"><strong>Finalidade:</strong> {{ loan_request.purpose }}</p>
+                <p class="mb-1"><strong>Devolução:</strong> {{ lab_loan.due_date|date:"d/m/Y" }}
+                    {% if loan_request.proposed_due_date != lab_loan.due_date %}<span class="small text-muted">(informada: {{ loan_request.proposed_due_date|date:"d/m/Y" }})</span>{% endif %}</p>
+                {% if loan_request.longer_period_note %}<p class="mb-1"><strong>Pedido de prazo maior:</strong> {{ loan_request.longer_period_note }}</p>{% endif %}
+                {% if lab_loan.picked_up_at %}<p class="mb-1"><strong>Retirado em:</strong> {{ lab_loan.picked_up_at|date:"d/m/Y H:i" }}</p>{% endif %}
+                {% if lab_loan.returned_at %}<p class="mb-1"><strong>Devolvido em:</strong> {{ lab_loan.returned_at|date:"d/m/Y H:i" }}</p>{% endif %}
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                    <thead class="table-light"><tr><th>Equipamento</th><th class="text-end">Solicitado</th><th class="text-end">Aprovado</th><th>Devolução</th></tr></thead>
+                    <tbody>
+                    {% for item in items %}
+                        <tr>
+                            <td>{{ item.equipment.name }} <code class="small">{{ item.equipment.code }}</code>{% if item.equipment.is_consumable %} <span class="badge bg-light text-dark">consumível</span>{% endif %}</td>
+                            <td class="text-end">{{ item.requested_quantity|qty:item.equipment.unit }} {{ item.equipment.unit.symbol }}</td>
+                            <td class="text-end">{% if item.approved_quantity is not None %}{{ item.approved_quantity|qty:item.equipment.unit }}{% else %}—{% endif %}</td>
+                            <td class="small">
+                                {% if item.damaged_quantity %}{{ item.damaged_quantity|qty:item.equipment.unit }} danificado(s). {% endif %}
+                                {% if item.missing_quantity %}{{ item.missing_quantity|qty:item.equipment.unit }} não devolvido(s). {% endif %}
+                                {% if item.incomplete_kits %}{{ item.incomplete_kits|qty:item.equipment.unit }} kit(s) incompleto(s). {% endif %}
+                                {{ item.return_note }}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        {% if occurrences %}
+        <div class="card shadow-sm border-0 mb-4 border-danger">
+            <div class="card-header bg-danger text-white fw-bold">Ocorrências</div>
+            <div class="card-body">
+                {% for occurrence in occurrences %}<p class="mb-1">{{ occurrence.description }} <span class="small text-muted">— {{ occurrence.registered_by.get_short_name }}, {{ occurrence.created_at|date:"d/m/Y H:i" }}</span></p>{% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-light fw-bold">Histórico</div>
+            <ul class="list-group list-group-flush">
+            {% for transition in transitions %}
+                <li class="list-group-item small">
+                    <strong>{{ transition.get_to_status_display }}</strong> — {{ transition.created_at|date:"d/m/Y H:i" }}
+                    por {% if transition.actor %}{{ transition.actor.full_name }}{% else %}sistema (automático){% endif %}
+                    {% if transition.justification %}<div class="text-muted">{{ transition.justification }}</div>{% endif %}
+                </li>
+            {% endfor %}
+            </ul>
+        </div>
+    </div>
+
+    <div class="col-lg-5 no-print">
+        {% if has_term and can_view_term %}
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-header bg-light fw-bold">📄 Termo de responsabilidade</div>
+            <div class="card-body">
+                <p class="small">Código: <code>{{ lab_loan.term_code }}</code></p>
+                <a href="{% url 'loans:term_pdf' lab_loan.pk %}" class="btn btn-outline-primary btn-sm mb-3">⬇️ Baixar termo para assinar</a>
+                {% if signed_terms %}
+                    <p class="small mb-1 fw-bold">Termos assinados enviados:</p>
+                    <ul class="small">
+                    {% for signed in signed_terms %}<li><a href="{% url 'loans:signed_term' signed.pk %}">{{ signed.uploaded_at|date:"d/m/Y H:i" }}</a> — {{ signed.uploaded_by.get_short_name }}</li>{% endfor %}
+                    </ul>
+                {% elif lab_loan.status == 'READY' or lab_loan.status == 'APPROVED' %}
+                    <div class="alert alert-warning small mb-2">A retirada só é liberada depois do envio do termo assinado.</div>
+                {% endif %}
+                {% if can_upload_term %}
+                    <form method="post" action="{% url 'loans:term_upload' lab_loan.pk %}" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <p class="small text-muted mb-2">Assine o PDF (ex.: assinatura eletrônica gov.br) e envie o arquivo assinado.</p>
+                        <div class="input-group input-group-sm">
+                            <input type="file" name="file" accept="application/pdf" class="form-control" required>
+                            <button type="submit" class="btn btn-primary">Enviar</button>
+                        </div>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+
+        {% if can_verify or can_approve or can_separate or can_checkout or can_return or can_reject or can_withdraw %}
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-light fw-bold">Ações</div>
+            <div class="card-body">
+                {% if can_verify %}
+                    <form method="post" action="{% url 'loans:verify' lab_loan.pk %}" class="mb-3">
+                        {% csrf_token %}
+                        <p class="small text-muted mb-2">Confira no laboratório se os itens estão disponíveis. A quantidade ficará reservada para este pedido.</p>
+                        <button type="submit" class="btn btn-success w-100 fw-bold">✔ Confirmar disponibilidade</button>
+                    </form>
+                {% endif %}
+
+                {% if can_approve %}
+                    <form method="post" action="{% url 'loans:approve' lab_loan.pk %}" class="mb-3">
+                        {% csrf_token %}
+                        <h6 class="fw-bold">Aprovar</h6>
+                        {% for item, name in approve_form.item_fields %}
+                            <div class="mb-2">{% include 'includes/form_field.html' with field=approve_form|get_item:name %}</div>
+                        {% endfor %}
+                        <div class="mb-2">{% include 'includes/form_field.html' with field=approve_form.due_date %}</div>
+                        {% reason_picker "LOAN_ADJUSTMENT" approve_form.justification.id_for_label lab_loan.laboratory %}
+                        <div class="mb-2">{% include 'includes/form_field.html' with field=approve_form.justification %}</div>
+                        <button type="submit" class="btn btn-success w-100 fw-bold">✔ Aprovar</button>
+                    </form>
+                {% endif %}
+
+                {% if can_separate %}
+                    <form method="post" action="{% url 'loans:separate' lab_loan.pk %}" class="mb-3">
+                        {% csrf_token %}
+                        {% if not loan_request.requester.is_confirmed %}
+                            <div class="alert alert-warning small mb-2">
+                                Cadastro não confirmado: CPF {{ loan_request.requester.cpf_masked }}, telefone {{ loan_request.requester.phone_formatted }}.
+                            </div>
+                            <div class="mb-2">{% include 'includes/form_field.html' with field=separate_form.confirm_registration %}</div>
+                        {% endif %}
+                        <button type="submit" class="btn btn-primary w-100 fw-bold">📦 Material separado e disponível</button>
+                    </form>
+                {% endif %}
+
+                {% if can_checkout %}
+                    <form method="post" action="{% url 'loans:checkout' lab_loan.pk %}" class="mb-3">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-primary w-100 fw-bold" {% if not signed_terms %}disabled{% endif %}>🤝 Registrar retirada</button>
+                        {% if not signed_terms %}<div class="small text-muted mt-1">Aguardando o termo assinado.</div>{% endif %}
+                    </form>
+                {% endif %}
+
+                {% if can_return %}
+                    <form method="post" action="{% url 'loans:return' lab_loan.pk %}" class="mb-3">
+                        {% csrf_token %}
+                        <h6 class="fw-bold">Registrar devolução</h6>
+                        <p class="small text-muted">Todos os itens voltam juntos. Informe apenas o que voltou com problema.</p>
+                        {% for item, fields in return_form.row_fields %}
+                            <div class="border rounded p-2 mb-2">
+                                <div class="small fw-bold mb-1">{{ item.equipment.name }} ({{ item.quantity|qty:item.equipment.unit }} {{ item.equipment.unit.symbol }})</div>
+                                <div class="row g-2">
+                                    {% for key, field in fields.items %}
+                                        <div class="{% if key == 'note' %}col-12{% else %}col{% endif %}">{% include 'includes/form_field.html' %}</div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        {% endfor %}
+                        <div class="mb-2">{% include 'includes/form_field.html' with field=return_form.occurrence_description %}</div>
+                        <button type="submit" class="btn btn-success w-100 fw-bold">✔ Registrar devolução</button>
+                    </form>
+                {% endif %}
+
+                {% if can_reject %}
+                    <form method="post" action="{% url 'loans:reject' lab_loan.pk %}" class="mb-3">
+                        {% csrf_token %}
+                        <h6 class="fw-bold text-danger">Reprovar</h6>
+                        {% reason_picker "LOAN_REJECTION" "reject-reason" lab_loan.laboratory %}
+                        <textarea id="reject-reason" name="reason" rows="2" class="form-control mb-2" placeholder="Motivo (enviado ao requerente e à equipe)" required></textarea>
+                        <button type="submit" class="btn btn-outline-danger w-100">✖ Reprovar pedido</button>
+                    </form>
+                {% endif %}
+
+                {% if can_withdraw %}
+                    <form method="post" action="{% url 'loans:withdraw' lab_loan.pk %}" data-confirm="Desistir deste pedido?">
+                        {% csrf_token %}
+                        <input type="text" name="reason" class="form-control form-control-sm mb-2" placeholder="Motivo (opcional)">
+                        <button type="submit" class="btn btn-outline-secondary w-100">Desistir do pedido</button>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

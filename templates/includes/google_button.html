@@ -1,0 +1,10 @@
+{% if GOOGLE_LOGIN_ENABLED %}
+    <form method="post" action="{% url 'google_login' %}">
+        {% csrf_token %}
+        {% if process %}<input type="hidden" name="process" value="{{ process }}">{% endif %}
+        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+        <button type="submit" class="btn btn-outline-primary w-100 fw-bold">
+            <span aria-hidden="true">G</span> {{ label|default:"Entrar com Google institucional" }}
+        </button>
+    </form>
+{% endif %}

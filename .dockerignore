@@ -1,0 +1,13 @@
+.git
+.env
+.env.homologacao
+.env.prod
+.venv
+venv
+__pycache__
+*.pyc
+.pytest_cache
+.ruff_cache
+media
+private_media
+staticfiles

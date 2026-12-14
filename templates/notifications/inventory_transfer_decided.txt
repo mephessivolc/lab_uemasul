@@ -1,0 +1,6 @@
+{% autoescape off %}{% load inventory_tags %}Olá, {{ recipient.get_short_name }}.
+
+A transferência de {{ transfer.source_equipment.name }} para {{ transfer.destination_laboratory }} foi {{ transfer.get_status_display|lower }}.
+{% if transfer.approved_quantity %}Quantidade aprovada: {{ transfer.approved_quantity|qty:transfer.source_equipment.unit }} {{ transfer.source_equipment.unit.symbol }}
+{% endif %}{% if transfer.decision_reason %}Motivo: {{ transfer.decision_reason }}
+{% endif %}{% include 'notifications/_footer.txt' %}{% endautoescape %}

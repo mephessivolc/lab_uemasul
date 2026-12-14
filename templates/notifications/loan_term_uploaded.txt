@@ -1,0 +1,7 @@
+{% autoescape off %}Olá, {{ recipient.get_short_name }}.
+
+{{ requester.full_name }} enviou o termo de responsabilidade assinado do pedido #{{ lab_loan.pk }} ({{ laboratory }}). A retirada está liberada.
+
+Confira a assinatura no validador oficial do governo antes de entregar o material.
+Pedido: {{ url }}
+{% include 'notifications/_footer.txt' %}{% endautoescape %}

@@ -1,0 +1,10 @@
+{% autoescape off %}Olá, {{ recipient.get_short_name }}.
+
+Seu pedido #{{ lab_loan.pk }} no laboratório {{ laboratory }} não foi aprovado.
+
+Motivo: {{ reason }}
+
+Itens do pedido:
+{% include 'notifications/_items.txt' %}
+Detalhes: {{ url }}
+{% include 'notifications/_footer.txt' %}{% endautoescape %}

@@ -1,0 +1,9 @@
+{% autoescape off %}Olá, {{ recipient.get_short_name }}.
+
+Lembrete: {{ what }} está aguardando {{ action }} há {{ hours }} horas.
+{% if intervention %}
+Como o prazo passou de {{ hours }} horas, {{ intervention }}
+{% endif %}{% if expires %}Sem decisão, a solicitação expira em {{ expires }} horas a partir do início da etapa.
+{% endif %}
+Acesse: {{ url }}
+{% include 'notifications/_footer.txt' %}{% endautoescape %}

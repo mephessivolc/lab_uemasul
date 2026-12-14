@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+
+{% block title %}Entrar — {{ SITE_NAME|default:"Laboratórios UEMASUL" }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-5">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">Entrar no Sistema</h4>
+            </div>
+            <div class="card-body">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    {% include 'includes/form_errors.html' %}
+                    <input type="hidden" name="next" value="{{ next }}">
+
+                    <div class="mb-3">{% include 'includes/form_field.html' with field=form.username %}</div>
+                    <div class="mb-3">{% include 'includes/form_field.html' with field=form.password %}</div>
+
+                    <button type="submit" class="btn btn-primary w-100 fw-bold">Acessar</button>
+                </form>
+                {% if GOOGLE_LOGIN_ENABLED %}
+                    <div class="text-center text-muted small my-2">ou</div>
+                    {% include 'includes/google_button.html' %}
+                    <div class="form-text text-center">Somente contas @{{ GOOGLE_ALLOWED_DOMAIN }}.</div>
+                {% endif %}
+                <div class="d-flex justify-content-between mt-3 small">
+                    <a href="{% url 'accounts:password_reset' %}">Esqueci minha senha</a>
+                    <a href="{% url 'accounts:signup' %}">Criar cadastro</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

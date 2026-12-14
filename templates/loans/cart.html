@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% load inventory_tags %}
+
+{% block title %}Carrinho — {{ SITE_NAME|default:"Laboratórios UEMASUL" }}{% endblock %}
+
+{% block content %}
+{% if blocked %}
+    <div class="alert alert-danger">
+        Você está impedido de fazer novas requisições até regularizar a sua situação
+        (devolução em atraso ou ocorrência pendente). Veja em <a href="{% url 'loans:my_loans' %}">Meus pedidos</a>.
+    </div>
+{% endif %}
+
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-header bg-primary text-white py-3">
+        <h5 class="mb-0 fw-bold">🧺 Carrinho da requisição</h5>
+    </div>
+    <div class="card-body">
+    {% if groups %}
+        <form method="post">
+            {% csrf_token %}
+            {% for laboratory, lines in groups.items %}
+                <h6 class="fw-bold mt-2">{{ laboratory }} <span class="text-muted small">({{ laboratory.course }})</span></h6>
+                <div class="table-responsive mb-3">
+                    <table class="table table-sm align-middle">
+                        <thead class="table-light"><tr><th>Equipamento</th><th class="text-end">Disponível agora</th><th style="width: 160px;">Quantidade</th><th></th></tr></thead>
+                        <tbody>
+                        {% for line in lines %}
+                            <tr>
+                                <td><strong>{{ line.equipment.name }}</strong> <code class="small">{{ line.equipment.code }}</code></td>
+                                <td class="text-end">{{ line.available|qty:line.equipment.unit }} {{ line.equipment.unit.symbol }}</td>
+                                <td>
+                                    <input type="text" name="qty_{{ line.equipment.pk }}" value="{{ line.quantity|qty:line.equipment.unit }}" class="form-control form-control-sm">
+                                    {% if line.exceeds %}<div class="small text-warning">Acima do disponível agora.</div>{% endif %}
+                                </td>
+                                <td class="text-end"><button type="submit" name="action" value="remove_{{ line.equipment.pk }}" class="btn btn-sm btn-outline-danger" title="Remover">🗑️</button></td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% endfor %}
+            <button type="submit" name="action" value="update" class="btn btn-sm btn-outline-secondary">Atualizar quantidades</button>
+            <a href="{% url 'inventory:list' %}" class="btn btn-sm btn-outline-primary">➕ Adicionar mais equipamentos</a>
+        </form>
+        <p class="small text-muted mt-3 mb-0">
+            Cada laboratório analisa a sua parte da requisição de forma independente. A disponibilidade é
+            conferida pela equipe do laboratório.
+        </p>
+    {% else %}
+        <p class="text-muted mb-2">O carrinho está vazio.</p>
+        <a href="{% url 'inventory:list' %}" class="btn btn-primary fw-bold">📦 Ver equipamentos</a>
+    {% endif %}
+    </div>
+</div>
+
+{% if groups and not blocked %}
+<div class="card shadow-sm border-0">
+    <div class="card-header bg-light fw-bold">Dados da requisição</div>
+    <div class="card-body">
+        <form method="post" novalidate>
+            {% csrf_token %}
+            {% include 'includes/form_errors.html' %}
+            <div class="row g-3">
+                {% for field in form %}
+                    <div class="col-md-6">{% include 'includes/form_field.html' %}</div>
+                {% endfor %}
+            </div>
+            <div class="d-flex justify-content-end mt-4">
+                <button type="submit" name="action" value="submit" class="btn btn-success fw-bold">✔ Enviar requisição</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

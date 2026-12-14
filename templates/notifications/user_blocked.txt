@@ -1,0 +1,10 @@
+{% autoescape off %}Olá, {{ recipient.get_short_name }}.
+
+Você está temporariamente impedido de fazer novas requisições no sistema.
+
+Motivo: {{ block.get_origin_display }} — laboratório {{ block.laboratory }} (pedido #{{ block.lab_loan_id }}).
+{% if block.origin == 'OVERDUE' %}O bloqueio é liberado automaticamente quando o material for devolvido.{% else %}O bloqueio será avaliado por um professor do laboratório.{% endif %}
+Pedidos que ainda não haviam sido retirados foram cancelados.
+
+Seus pedidos: {{ url }}
+{% include 'notifications/_footer.txt' %}{% endautoescape %}

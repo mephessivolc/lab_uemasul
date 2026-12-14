@@ -1,0 +1,9 @@
+{% autoescape off %}Olá, {{ recipient.get_short_name }}.
+
+A devolução do pedido #{{ lab_loan.pk }} ({{ laboratory }}), de {{ requester.full_name }}, está em atraso desde {{ lab_loan.due_date|date:"d/m/Y" }} ({{ days }} dia(s)).
+
+Itens:
+{% include 'notifications/_items.txt' %}
+Enquanto houver atraso, o requerente não pode fazer novas requisições.
+Pedido: {{ url }}
+{% include 'notifications/_footer.txt' %}{% endautoescape %}

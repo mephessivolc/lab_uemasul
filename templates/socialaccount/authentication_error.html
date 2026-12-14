@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+
+{% block title %}Não foi possível entrar com o Google — {{ SITE_NAME|default:"Laboratórios UEMASUL" }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-4">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">Não foi possível entrar com o Google</h4>
+            </div>
+            <div class="card-body">
+                <p>Ocorreu um erro na comunicação com o Google. Tente novamente em alguns instantes
+                   ou entre com e-mail, CPF ou usuário e senha.</p>
+                <a href="{% url 'accounts:login' %}" class="btn btn-primary fw-bold">Voltar para entrar</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

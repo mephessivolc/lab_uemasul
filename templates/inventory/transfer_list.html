@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% load core_tags inventory_tags %}
+
+{% block title %}Transferências — {{ SITE_NAME|default:"Laboratórios UEMASUL" }}{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-header bg-primary text-white py-3">
+        <h5 class="mb-0 fw-bold">🔁 Transferências aguardando a sua decisão</h5>
+    </div>
+    <div class="card-body">
+    {% for transfer in to_decide %}
+        <div class="border rounded p-3 mb-3">
+            <div class="d-flex justify-content-between flex-wrap">
+                <strong>{{ transfer.quantity|qty:transfer.source_equipment.unit }} {{ transfer.source_equipment.unit.symbol }} × {{ transfer.source_equipment.name }}</strong>
+                <span class="small text-muted">{{ transfer.source_equipment.laboratory }} → {{ transfer.destination_laboratory }} · {{ transfer.requested_by.full_name }} · {{ transfer.created_at|date:"d/m/Y H:i" }}</span>
+            </div>
+            <p class="small my-2"><em>Justificativa:</em> {{ transfer.justification }}</p>
+            <form method="post" action="{% url 'inventory:decide_transfer' transfer.pk %}" class="row g-2 align-items-end">
+                {% csrf_token %}
+                <div class="col-md-2">{{ form.decision }}</div>
+                <div class="col-md-2"><input type="text" name="approved_quantity" class="form-control" placeholder="Qtd. (opcional)"></div>
+                <div class="col-md-5">
+                    {% reason_picker "TRANSFER_DECISION" "reason-transfer" transfer.source_equipment.laboratory suffix=transfer.pk %}
+                    <input type="text" id="reason-transfer-{{ transfer.pk }}" name="reason" class="form-control" placeholder="Motivo (obrigatório para recusar ou aprovar parcialmente)">
+                </div>
+                <div class="col-md-3"><button type="submit" class="btn btn-primary w-100 fw-bold">Registrar</button></div>
+            </form>
+        </div>
+    {% empty %}
+        <p class="text-muted mb-0">Nenhuma transferência aguardando decisão.</p>
+    {% endfor %}
+    </div>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-header bg-light fw-bold">Minhas solicitações</div>
+    <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+            <thead class="table-light"><tr><th>Data</th><th>Equipamento</th><th>De → Para</th><th class="text-end">Qtd.</th><th>Situação</th><th>Decisão</th></tr></thead>
+            <tbody>
+            {% for transfer in mine %}
+                <tr>
+                    <td class="small">{{ transfer.created_at|date:"d/m/Y H:i" }}</td>
+                    <td>{{ transfer.source_equipment.name }}</td>
+                    <td class="small">{{ transfer.source_equipment.laboratory }} → {{ transfer.destination_laboratory }}</td>
+                    <td class="text-end">{{ transfer.approved_quantity|default:transfer.quantity|qty:transfer.source_equipment.unit }}</td>
+                    <td>{{ transfer.get_status_display }}</td>
+                    <td class="small">{% if transfer.decided_by %}{{ transfer.decided_by.get_short_name }}{% if transfer.decision_reason %}: {{ transfer.decision_reason }}{% endif %}{% endif %}</td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="6" class="text-muted text-center py-3">Nenhuma solicitação.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

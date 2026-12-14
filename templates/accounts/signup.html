@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block title %}Cadastro — {{ SITE_NAME|default:"Laboratórios UEMASUL" }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-primary text-white py-3">
+                <h5 class="mb-0 fw-bold">📝 Criar cadastro</h5>
+            </div>
+            <div class="card-body p-4">
+                <p class="text-muted">
+                    Após o cadastro você já pode fazer requisições. A equipe do laboratório confirma
+                    o seu cadastro antes da primeira retirada de equipamento.
+                </p>
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    {% include 'includes/form_errors.html' %}
+                    <div class="row g-3">
+                        {% for field in form %}
+                            {% if field.name != 'accept_terms' %}
+                                <div class="col-md-6">{% include 'includes/form_field.html' %}</div>
+                            {% endif %}
+                        {% endfor %}
+                        <div class="col-12">
+                            {% include 'includes/form_field.html' with field=form.accept_terms %}
+                            <div class="form-text">
+                                <a href="{% url 'accounts:terms' %}" target="_blank">Ler o termo de uso</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-end gap-2 mt-4">
+                        <a href="{% url 'accounts:login' %}" class="btn btn-outline-secondary">Já tenho cadastro</a>
+                        <button type="submit" class="btn btn-primary fw-bold">Cadastrar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

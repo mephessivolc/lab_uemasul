@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+
+{% block title %}Ativar verificação em duas etapas — {{ SITE_NAME|default:"Laboratórios UEMASUL" }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-4">
+    <div class="col-md-7">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">Ativar verificação em duas etapas</h4>
+            </div>
+            <div class="card-body">
+                {% if mandatory %}
+                    <div class="alert alert-warning">
+                        O seu papel no sistema exige a verificação em duas etapas. Ative-a para concluir o login.
+                    </div>
+                {% endif %}
+                <ol class="mb-4">
+                    <li>Instale um aplicativo autenticador no celular (Google Authenticator, Microsoft Authenticator ou similar).</li>
+                    <li>No aplicativo, escaneie o QR code abaixo. Se não conseguir, digite a chave manualmente.</li>
+                    <li>Informe o código de 6 dígitos que o aplicativo mostrar.</li>
+                </ol>
+                <div class="text-center mb-3">
+                    <div class="d-inline-block bg-white p-2 border rounded" style="width: 220px;">{{ qr_svg|safe }}</div>
+                    <div class="form-text mt-2">Chave: <code>{{ device.secret }}</code></div>
+                </div>
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    {% include 'includes/form_errors.html' %}
+                    <div class="mb-3">{% include 'includes/form_field.html' with field=form.code %}</div>
+                    <button type="submit" class="btn btn-primary w-100 fw-bold">Ativar</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

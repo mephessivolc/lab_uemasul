@@ -1,0 +1,71 @@
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary mb-4 shadow-sm no-print">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="{% url 'core:home' %}">🔬 {{ SITE_NAME|default:"Laboratórios UEMASUL" }}</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+                aria-controls="navbarNav" aria-expanded="false" aria-label="Abrir menu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'core:home' %}">🏠 Início</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'inventory:list' %}">📦 Equipamentos</a>
+                </li>
+                {% if user.is_authenticated %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'loans:my_loans' %}">📋 Meus pedidos</a>
+                    </li>
+                    {% if loans_nav.is_lab_staff %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'loans:lab_queue' %}">🧪 Pedidos do laboratório</a>
+                        </li>
+                    {% endif %}
+                {% endif %}
+                {# Relatórios entram numa próxima etapa. #}
+                {% if nav.can_confirm_registrations %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'accounts:pending_list' %}">🕒 Cadastros pendentes</a>
+                    </li>
+                {% endif %}
+                {% if nav.can_register_users %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'accounts:register_user' %}">➕ Cadastrar usuário</a>
+                    </li>
+                {% endif %}
+            </ul>
+            <div class="d-flex align-items-center">
+                {% if user.is_authenticated %}
+                    <a href="{% url 'loans:cart' %}" class="btn btn-sm btn-light me-2 fw-bold">🧺 {{ loans_nav.cart_count }}</a>
+                    <div class="dropdown">
+                        <button class="btn btn-link text-white text-decoration-none dropdown-toggle fw-bold"
+                                type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            {{ user.get_short_name }}
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="{% url 'accounts:profile' %}">👤 Meu perfil</a></li>
+                            <li><a class="dropdown-item" href="{% url 'accounts:password_change' %}">🔑 Alterar senha</a></li>
+                            {% if nav.can_view_audit %}
+                                <li><a class="dropdown-item" href="{% url 'audit:list' %}">🔍 Auditoria</a></li>
+                            {% endif %}
+                            {% if user.is_staff %}
+                                <li><a class="dropdown-item" href="{% url 'admin:index' %}">⚙️ Painel administrativo</a></li>
+                            {% endif %}
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <form method="post" action="{% url 'accounts:logout' %}" class="px-3">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-outline-danger w-100">Sair</button>
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
+                {% else %}
+                    <a href="{% url 'accounts:login' %}" class="btn btn-light btn-sm fw-bold me-2">Entrar</a>
+                    <a href="{% url 'accounts:signup' %}" class="btn btn-outline-light btn-sm">Criar cadastro</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</nav>

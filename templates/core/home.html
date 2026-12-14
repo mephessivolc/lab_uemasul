@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center mt-4">
+    <div class="col-lg-8">
+        {% if user.is_authenticated and not user.is_confirmed %}
+            <div class="alert alert-warning">
+                Seu cadastro ainda não foi confirmado pela equipe. Você pode fazer requisições,
+                mas a retirada só é liberada após a confirmação.
+            </div>
+        {% endif %}
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <h1 class="h3 fw-bold mb-3">🔬 {{ SITE_NAME|default:"Laboratórios UEMASUL" }}</h1>
+                <p class="text-muted">
+                    Sistema de controle de laboratórios: inventário de equipamentos, empréstimos e,
+                    futuramente, reservas de uso dos laboratórios.
+                </p>
+                <a href="{% url 'inventory:list' %}" class="btn btn-primary fw-bold">📦 Ver equipamentos</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

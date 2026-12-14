@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+{% load inventory_tags %}
+
+{% block title %}Equipamentos — {{ SITE_NAME|default:"Laboratórios UEMASUL" }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 no-print">
+    <form method="get" class="d-flex flex-wrap gap-2 flex-grow-1">
+        <input type="text" name="q" class="form-control" style="max-width: 320px;"
+               placeholder="Buscar por nome, código{% if user.is_authenticated %} ou patrimônio{% endif %}..."
+               value="{{ request.GET.q }}">
+        <select name="lab" class="form-select" style="max-width: 240px;">
+            <option value="">Todos os laboratórios</option>
+            {% for lab in laboratories %}
+                <option value="{{ lab.pk }}" {% if request.GET.lab == lab.pk|stringformat:"s" %}selected{% endif %}>{{ lab }}</option>
+            {% endfor %}
+        </select>
+        <select name="categoria" class="form-select" style="max-width: 180px;">
+            <option value="">Todas as categorias</option>
+            {% for category in categories %}
+                <option value="{{ category.pk }}" {% if request.GET.categoria == category.pk|stringformat:"s" %}selected{% endif %}>{{ category }}</option>
+            {% endfor %}
+        </select>
+        <button class="btn btn-primary fw-bold" type="submit">🔎 Pesquisar</button>
+    </form>
+
+    <div class="d-flex flex-wrap gap-2">
+        {% if can_create %}
+            <a href="{% url 'inventory:create' %}" class="btn btn-success fw-bold">➕ Novo Material</a>
+            <a href="{% url 'inventory:pending_changes' %}" class="btn btn-outline-primary">🕒 Pendências</a>
+        {% endif %}
+        {% if user.is_authenticated %}
+            <a href="{% url 'inventory:transfers' %}" class="btn btn-outline-primary">🔁 Transferências</a>
+        {% endif %}
+        {% if can_import %}
+            <a href="{% url 'inventory:import' %}" class="btn btn-outline-primary">📥 Importar</a>
+        {% endif %}
+        <button type="button" data-print class="btn btn-outline-secondary fw-bold">🖨️ Imprimir Lista</button>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-header bg-white d-none d-print-block text-center py-3">
+        <h3 class="fw-bold mb-1">{{ SITE_NAME|default:"Laboratórios UEMASUL" }}</h3>
+        <h5 class="text-muted mb-0">Lista de materiais cadastrados</h5>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-dark">
+                <tr>
+                    <th>Foto</th>
+                    <th>Código</th>
+                    <th>Material</th>
+                    <th>Categoria</th>
+                    <th>Laboratório</th>
+                    <th class="text-center">Disp. / Total</th>
+                    <th class="text-center no-print">Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for row in rows %}
+                {% with item=row.item balance=row.balance %}
+                <tr>
+                    <td>
+                        {% if item.photo %}
+                            <img src="{{ item.photo.url }}" class="thumb-img shadow-sm" alt="{{ item.name }}">
+                        {% else %}
+                            <span class="text-muted small">Sem foto</span>
+                        {% endif %}
+                    </td>
+                    <td><code>{{ item.code }}</code></td>
+                    <td>
+                        <strong>{{ item.name }}</strong>
+                        {% if row.show_location and item.location %}<div class="small text-muted">📍 {{ item.location }}</div>{% endif %}
+                        {% if row.below_min %}<span class="badge bg-warning text-dark">Estoque baixo</span>{% endif %}
+                    </td>
+                    <td>{{ item.category }}</td>
+                    <td>{{ item.laboratory }}</td>
+                    <td class="text-center fw-bold {% if balance.available > 0 %}text-success{% else %}text-danger{% endif %}">
+                        {{ balance.available|qty:item.unit }} / {{ balance.total|qty:item.unit }} <span class="small text-muted">{{ item.unit.symbol }}</span>
+                    </td>
+                    <td class="text-center no-print">
+                        {% if user.is_authenticated %}
+                            {% if balance.available > 0 %}
+                                <form method="post" action="{% url 'loans:cart_add' item.pk %}" class="d-inline-flex gap-1 me-1">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                    <input type="text" name="quantity" value="1" class="form-control form-control-sm" style="width: 60px;" aria-label="Quantidade">
+                                    <button type="submit" class="btn btn-sm btn-primary fw-bold">Solicitar</button>
+                                </form>
+                            {% else %}
+                                <span class="badge bg-secondary me-1">Indisponível</span>
+                            {% endif %}
+                            <a href="{% url 'inventory:detail' item.pk %}" class="btn btn-sm btn-outline-primary">Detalhes</a>
+                        {% else %}
+                            <a href="{% url 'accounts:login' %}?next={{ request.get_full_path|urlencode }}" class="btn btn-sm btn-outline-secondary">Faça login</a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endwith %}
+            {% empty %}
+                <tr><td colspan="7" class="text-center py-4 text-muted">Nenhum equipamento encontrado.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% if is_paginated %}
+<nav class="d-flex justify-content-center mt-3 no-print">
+    <ul class="pagination">
+        {% if page_obj.has_previous %}<li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ request.GET.q|urlencode }}&lab={{ request.GET.lab }}&categoria={{ request.GET.categoria }}">Anterior</a></li>{% endif %}
+        <li class="page-item disabled"><span class="page-link">{{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span></li>
+        {% if page_obj.has_next %}<li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ request.GET.q|urlencode }}&lab={{ request.GET.lab }}&categoria={{ request.GET.categoria }}">Próxima</a></li>{% endif %}
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}

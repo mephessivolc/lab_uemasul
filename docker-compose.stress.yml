@@ -1,0 +1,61 @@
+# Teste de estresse: sobreposição ao docker-compose.prod.yml que limita cada
+# serviço aos recursos do servidor previsto (2 vCPUs e 2 GB de RAM no total)
+# e adiciona o gerador de carga (Locust).
+#
+# Uso: make estresse   (ou sh scripts/stress_test.sh)
+# Detalhes: docs/teste-de-estresse.md
+
+services:
+  web:
+    cpus: "1.25"
+    mem_limit: 900m
+    environment:
+      # Mede a capacidade do servidor, não os limites de proteção.
+      RATE_LIMIT_ENABLED: "False"
+      # O gerador de carga acessa o Nginx pelo nome "nginx".
+      ALLOWED_HOSTS: localhost,nginx
+
+  db:
+    cpus: "0.5"
+    mem_limit: 600m
+    shm_size: 256m
+    # Ajustes sugeridos para um servidor de 2 GB (docs/desempenho-e-seguranca.md).
+    command: >
+      postgres
+      -c shared_buffers=256MB
+      -c effective_cache_size=768MB
+      -c work_mem=8MB
+      -c maintenance_work_mem=64MB
+      -c max_connections=50
+
+  scheduler:
+    cpus: "0.15"
+    mem_limit: 200m
+
+  nginx:
+    cpus: "0.1"
+    mem_limit: 64m
+    environment:
+      NGINX_RATE: 1000r/s
+      NGINX_LOGIN_RATE: 1000r/m
+
+  # Gerador de carga. Roda fora dos limites acima (simula os usuários, não o
+  # servidor). Só sobe quando chamado com --profile stress.
+  loadtest:
+    image: locustio/locust:latest
+    profiles: ["stress"]
+    depends_on:
+      - nginx
+    volumes:
+      - ./loadtest:/mnt/locust
+    environment:
+      LOADTEST_USERS: ${LOADTEST_USERS:-}
+    command: >
+      -f /mnt/locust/locustfile.py
+      --host http://nginx
+      --headless
+      -u ${USUARIOS:-100}
+      -r ${ENTRADA_POR_SEGUNDO:-5}
+      -t ${DURACAO:-5m}
+      --csv /mnt/locust/resultados/estresse
+      --html /mnt/locust/resultados/estresse.html

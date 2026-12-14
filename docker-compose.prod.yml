@@ -1,0 +1,120 @@
+# Homologação local: o ambiente de PRODUÇÃO rodando na sua máquina.
+#
+# Mesma imagem (sem ferramentas de desenvolvimento), configurações de produção
+# (DEBUG desligado, Gunicorn, pool de conexões, arquivos estáticos com hash),
+# código copiado para dentro da imagem (sem a pasta montada do desenvolvimento)
+# e banco próprio, separado do banco de desenvolvimento.
+#
+# Uso: make homologacao   (ou sh scripts/verify_production.sh)
+# Comandos avulsos SEMPRE com --env-file, para usar a senha do banco certa:
+#   docker compose --env-file .env.homologacao -f docker-compose.prod.yml <comando>
+# Detalhes: docs/homologacao.md
+
+name: lab_homologacao
+
+x-app: &app
+  build:
+    context: .
+    target: production
+    args:
+      REQUIREMENTS: prod
+  env_file: .env.homologacao
+  environment: &app-env
+    DJANGO_SETTINGS_MODULE: config.settings.prod
+    # Diferenças obrigatórias por rodar em http://localhost, sem HTTPS:
+    SECURE_SSL_REDIRECT: "False"
+    SECURE_COOKIES: "False"
+    SECURE_HSTS_SECONDS: "0"
+    SITE_URL: http://localhost:8080
+    EMAIL_HOST: mailpit
+    EMAIL_PORT: "1025"
+    EMAIL_USE_TLS: "False"
+    # A aplicação só é acessada pelo Nginx: confia no IP real que ele repassa.
+    TRUST_X_FORWARDED_FOR: "True"
+    FORWARDED_ALLOW_IPS: "*"
+  depends_on:
+    db:
+      condition: service_healthy
+
+services:
+  db:
+    image: postgres:17-alpine
+    # Valores lidos do .env.homologacao via "--env-file" (veja docs/homologacao.md).
+    environment:
+      POSTGRES_DB: ${DB_NAME:-lab}
+      POSTGRES_USER: ${DB_USER:-lab}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Gere o .env.homologacao (veja docs/homologacao.md)}
+    volumes:
+      - homolog_postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "8026:8025"
+
+  web:
+    <<: *app
+    command: sh scripts/start_production.sh
+    # Sem porta publicada: todo acesso passa pelo Nginx, como no servidor.
+    volumes:
+      - homolog_static:/app/staticfiles
+      - homolog_media:/app/media
+      - homolog_private:/app/private_media
+
+  # Servidor web na frente da aplicação: HTTPS (no servidor), limites por IP,
+  # arquivos estáticos e mídia pública. Configuração em deploy/nginx/.
+  nginx:
+    image: nginx:stable-alpine
+    depends_on:
+      - web
+    ports:
+      - "8080:80"
+    environment:
+      NGINX_SERVER_NAME: localhost
+      NGINX_UPSTREAM: web:8000
+      NGINX_RATE: ${NGINX_RATE:-10r/s}
+      NGINX_LOGIN_RATE: ${NGINX_LOGIN_RATE:-10r/m}
+    volumes:
+      - ./deploy/nginx/http.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - ./deploy/nginx/snippets:/etc/nginx/snippets:ro
+      - homolog_static:/srv/static:ro
+      - homolog_media:/srv/media:ro
+
+  scheduler:
+    <<: *app
+    command: >
+      sh -c "until python manage.py migrate --check > /dev/null 2>&1;
+             do echo 'Aguardando as migrações do banco...'; sleep 5; done;
+             python manage.py run_scheduled_tasks --loop --interval 60"
+    volumes:
+      - homolog_media:/app/media
+      - homolog_private:/app/private_media
+
+  # Testes automatizados sobre a imagem de produção: mesmo código, mesmas
+  # bibliotecas, mesmo PostgreSQL. Só roda quando chamado explicitamente:
+  #   docker compose -f docker-compose.prod.yml run --rm tests
+  tests:
+    build:
+      context: .
+      target: test
+      args:
+        REQUIREMENTS: prod
+    profiles: ["tests"]
+    env_file: .env.homologacao
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings.test
+      DB_HOST: db
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  homolog_static:
+  homolog_postgres:
+  homolog_media:
+  homolog_private:
