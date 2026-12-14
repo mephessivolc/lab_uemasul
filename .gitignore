@@ -1,0 +1,33 @@
+# Ambiente
+.env
+.env.homologacao
+.env.prod
+.venv/
+venv/
+regisregistro-v1.0.0/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Django
+staticfiles/
+media/
+private_media/
+db.sqlite3
+
+# Editores / SO
+.vscode/
+.idea/
+.DS_Store
+
+# Resultados do teste de carga/estresse
+loadtest/resultados/
+relatorios/
+
+# Pacote do código-fonte para registro (gerado por git archive)
+codigo-fonte.zip
